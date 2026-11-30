@@ -3411,7 +3411,7 @@ body.light-theme .ax-result-table-div .ax-grid-cell.row-match-context {
 }
 .ax-core-highlight {
   display: inline-block;
-  color: #ffffff !important;
+  color: var(--ax-pred-text) !important;
  /* background: var(--ax-btn-prime-bg);*/
   background-color: var(--ax-label-bg);
   border: 1px solid var(--ax-label-border);
