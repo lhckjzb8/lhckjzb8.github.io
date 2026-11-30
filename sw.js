@@ -1,6 +1,6 @@
 // sw.js Pwa
 
-const CACHE_NAME = 'Pwa.LhcKjZb8.v1_F';
+const CACHE_NAME = 'Pwa.LhcKjZb8.v1_G';
 
 const mandatoryFiles = [
   '/',
