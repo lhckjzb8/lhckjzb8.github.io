@@ -2615,10 +2615,16 @@ body.light-theme .theme-icon-btn .icon-sun {
 
 /* 行动按钮 */
 .ax-luxury-action-btn {
-  padding: 9px 22px;
-  font-size: 14px;
+  height: 38px;
+  padding: 0 12px;
+  font-size: 13.5px;
   font-weight: 700;
-  border-radius: 10px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
   cursor: pointer;
   border: none;
   outline: none;
@@ -2635,11 +2641,11 @@ body.light-theme .theme-icon-btn .icon-sun {
 .btn-sub:hover { background-color: var(--ax-element-bg); color: var(--ax-text-main); }
 
 /* Popover 弹窗系统 */
-.ax-blur-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+.ax-blur-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); z-index: 9998; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
 .ax-blur-overlay.active { opacity: 1; pointer-events: auto; }
 
 .ax-luxury-popover {
-  position: absolute; z-index: 2500;
+  position: absolute; z-index: 9999;
   background-color: var(--ax-pop-bg);
   backdrop-filter: blur(24px);
   border: 1px solid var(--ax-line);
@@ -2657,6 +2663,7 @@ body.light-theme .theme-icon-btn .icon-sun {
 .ax-popover-item {
   padding: 10px 16px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer;
   color: var(--ax-text-main); display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  white-space: nowrap;
   transition: background 0.15s, color 0.15s;
 }
 .ax-popover-item:hover { background-color: var(--ax-element-bg); color: var(--ax-gold); }
@@ -2939,30 +2946,15 @@ body.light-theme .theme-icon-btn .icon-sun {
 }
 
 /* ==========================================================================
-   POPOVER OVERLAY TOP LEVEL LAYER (全局弹窗顶级安全层级轰炸)
-   ========================================================================== */
-.ax-blur-overlay {
-  z-index: 9998 !important; /* 彻底超越一切业务层卡片 */
-}
-.ax-luxury-popover {
-  z-index: 9999 !important; /* 保证下拉列表永远居于最高视觉层级，绝不被导航遮挡 */
-}
-/* ==========================================================================
-   TRIGGER DISABLED STATE (下拉触发器禁选/锁死状态)
-   ========================================================================== */
-.ax-select-trigger.ax-trigger-disabled {
-  cursor: not-allowed !important;         /* 鼠标悬浮时变为禁用图标 */
-  opacity: 0.45 !important;               /* 降低整体透明度，呈现灰色锁定感 */
-  background-color: var(--ax-line) !important; /* 自动使用当前主题的线框色作为保护背景 */
-  border-color: var(--ax-line) !important;
-  pointer-events: none;                   /* 彻底锁死浏览器底层的原生指针与点击穿透 */
-}
-/* ==========================================================================
    查询助手 (.ax-*) 工程级修复与双模主题样式收编补丁
    ========================================================================== */
 
-/* 1. 解除禁用态 pointer-events 拦截，保留灰化外观并允许 JS 弹出操作提示 */
+/* 1. 禁用态样式（保留灰化外观并允许 JS 弹出操作提示） */
 .ax-select-trigger.ax-trigger-disabled {
+  cursor: not-allowed !important;
+  opacity: 0.45 !important;
+  background-color: var(--ax-line) !important;
+  border-color: var(--ax-line) !important;
   pointer-events: auto !important;
 }
 
@@ -3019,17 +3011,6 @@ body.light-theme .theme-icon-btn .icon-sun {
   align-items: center;
   gap: 8px;
   width: 100%;
-}
-.ax-luxury-action-btn {
-  height: 38px;
-  padding: 0 12px;
-  font-size: 13.5px;
-  font-weight: 700;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: 0.5px;
 }
 .ax-act-main { flex: 2; }
 .ax-act-sub  { flex: 1; }
@@ -3121,51 +3102,67 @@ body.light-theme .theme-icon-btn .icon-sun {
   transition: all 0.15s;
   color: var(--ax-text-main);
 }
-.ax-heat-cell.is-cold { opacity: 0.65; }
-.ax-heat-cell.is-hot-high { background: rgba(245, 108, 108, 0.2); }
+.ax-heat-cell.is-cold { opacity: 0.42; }
+.ax-heat-cell.is-cold .ax-heat-freq,
+.ax-heat-cell.is-cold .ax-heat-meta { opacity: 0.55; }
+.ax-heat-cell.is-hot-high { background: rgba(245, 108, 108, 0.22); border-color: rgba(245, 108, 108, 0.45); }
 .ax-heat-cell.is-hot-mid { background: rgba(230, 162, 60, 0.18); }
-.ax-heat-cell.is-hot-low { background: rgba(64, 158, 255, 0.15); }
+.ax-heat-cell.is-hot-low { background: rgba(64, 158, 255, 0.14); }
 .ax-heat-cell.is-heat-selected {
+  opacity: 1 !important;
   border: 1.5px solid var(--ax-gold) !important;
   box-shadow: 0 0 8px var(--ax-gold-glow);
 }
-.ax-heat-val { font-size: 13px; font-weight: bold; line-height: 1.2; }
+.ax-heat-val { font-size: 13px; font-weight: bold; line-height: 1.2; white-space: nowrap; }
 .ax-heat-freq { font-size: 10px; color: #f56c6c; line-height: 1.2; margin-top: 1px; white-space: nowrap; }
 .ax-heat-freq.is-zero { color: var(--ax-text-sub); }
-.ax-heat-meta { font-size: 9px; opacity: 0.75; line-height: 1.1; color: var(--ax-text-sub); }
+.ax-heat-meta { font-size: 9px; opacity: 0.78; line-height: 1.1; color: var(--ax-text-sub); white-space: nowrap; }
 
 .ax-board-toolbar {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-wrap: nowrap;
+  gap: 4px;
   padding-top: 8px;
   border-top: 1px dashed var(--ax-line);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--ax-text-sub);
+  overflow: hidden;
+}
+.ax-board-toolbar > span {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .ax-board-top-input {
-  width: 30px;
+  width: 28px;
+  height: 24px;
   text-align: center;
-  padding: 2px 0;
+  padding: 0;
   background: var(--ax-card-bg);
   color: var(--ax-text-main);
   border: 1px solid var(--ax-line);
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 11.5px;
+  flex-shrink: 0;
 }
 .ax-board-top-input:focus {
-outline: none;
-border-color: var(--ax-line);
+  outline: none;
+  border-color: var(--ax-gold);
 }
 .ax-mini-btn {
-  padding: 3px 5px;
+  height: 24px;
+  padding: 0 6px;
   font-size: 11px;
   border-radius: 4px;
   cursor: pointer;
   border: 1px solid var(--ax-line);
   background: var(--ax-card-bg);
   color: var(--ax-text-main);
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .ax-mini-btn-primary {
   color: var(--ax-gold);
@@ -3173,14 +3170,20 @@ border-color: var(--ax-line);
   background: var(--ax-label-bg);
 }
 .ax-mini-btn-success {
-  padding: 4px 6px;
-  font-size: 12px;
+  height: 24px;
+  padding: 0 7px;
+  font-size: 11px;
   font-weight: bold;
   color: #fff;
   background: #67c23a;
   border: none;
   border-radius: 4px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* 6. 分桶 Tab、推演行与结果卡片统一变量化 */
@@ -3435,7 +3438,7 @@ body.light-theme .ax-result-table-div .ax-grid-cell.row-match-context {
 .ax-btn-tongji-inline {
   flex-shrink: 0;
   height: 24px;
-  padding: 0 8px;
+  padding: 0 7px;
   font-size: 11px;
   font-weight: 600;
   color: var(--ax-gold);
@@ -3443,10 +3446,17 @@ body.light-theme .ax-result-table-div .ax-grid-cell.row-match-context {
   border: 1px solid var(--ax-label-border);
   border-radius: 5px;
   cursor: pointer;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition: all 0.15s ease;
+}
+.ax-badge-pill,
+.ax-score-pill,
+.ax-shrink-toggle-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .ax-btn-tongji-inline:hover {
   filter: brightness(1.1);
