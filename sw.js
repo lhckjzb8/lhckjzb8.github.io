@@ -1,6 +1,6 @@
 // sw.js Pwa - 生产级防死锁安全版
 
-const CACHE_NAME = 'Pwa.LhcKjZb8.v1_B6';
+const CACHE_NAME = 'Pwa.LhcKjZb8.v1_B7';
 
 const mandatoryFiles = [
   '/',
