@@ -21,16 +21,16 @@
 <body>
 <div class="box">
   <h2>🔐 全源码离线加密器（带加密域名锁）</h2>
-  <p>将明文版 <strong>lottery-analysis.js</strong> 源码与域名白名单一起进行 AES-GCM 加密。即使泄露密码，代码也无法在其他域名运行。</p>
+  <p>将明文版 <strong>lottery-analysis.js</strong> 及其全部子模块源码与域名白名单一起进行 AES-GCM 加密。即使泄露密码，代码也无法在其他域名运行。</p>
 
-  <label>1. 选择明文版 JS 文件（文件 1）</label>
+  <label>1. 选择明文版 JS 文件（支持多选全部 6 个文件）</label>
   <input type="file" id="fileInput" accept=".js,text/javascript" multiple>
 
   <label>2. 设置访问密码（至少 6 位）</label>
   <input type="text" id="pwdInput" placeholder="请输入访问密码（如：888666）" maxlength="32">
 
   <label>3. 允许运行域名白名单（选填，多个用逗号隔开）</label>
-  <input type="text" id="domainInput" placeholder="例如：abc.com, ://abc.com, localhost">
+  <input type="text" id="domainInput" placeholder="例如：abc.com, localhost">
   <div class="hint">填写主域名（如 abc.com）会自动放行其子域名；留空则不限制域名。</div>
 
   <button id="buildBtn">⚡ 一键加密并下载发布版</button>
@@ -59,7 +59,7 @@ document.getElementById('buildBtn').addEventListener('click', async () => {
   const pwd = (document.getElementById('pwdInput').value || '').trim();
   const rawDomains = (document.getElementById('domainInput').value || '').trim();
 
-  if (files.length === 0) return showLog('❌ 请先选择明文版 JS 文件（支持多选全部拆分文件）！', true);
+  if (files.length === 0) return showLog('❌ 请先选择明文版 JS 文件（支持多选全部 6 个文件）！', true);
   if (pwd.length < 6) return showLog('❌ 访问密码长度至少需要 6 位！', true);
 
   const allowedList = rawDomains
@@ -69,18 +69,27 @@ document.getElementById('buildBtn').addEventListener('click', async () => {
 
   const btn = document.getElementById('buildBtn');
   btn.disabled = true;
-  showLog('⏳ 正在自动合并模块、派生密钥并封入加密域名锁...');
+  showLog('⏳ 正在按依赖顺序合并模块并加密...');
 
   try {
+    const priorityOf = (name) => {
+      if (name.includes('core-utils')) return 1;
+      if (name.includes('ai-brain')) return 2;
+      if (name.includes('directed')) return 3;
+      if (name.includes('auto-mine')) return 4;
+      if (name.includes('grand-slam')) return 5;
+      return 6;
+    };
+    const sortedFiles = [...files].sort((a, b) => priorityOf(a.name) - priorityOf(b.name));
+
     let mainCode = '';
     const subModulesCode = [];
 
-    for (const f of files) {
+    for (const f of sortedFiles) {
       const txt = await f.text();
       if (txt.includes('export class LotteryAnalysisModule')) {
         mainCode = txt;
       } else {
-        // 自动剥离子模块的顶部 import 语句和 export 关键字，使其融入同一沙盒作用域
         const cleaned = txt
           .replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?/gm, '')
           .replace(/\bexport\s+(class|function|const|let|var)\b/g, '$1');
@@ -106,7 +115,6 @@ document.getElementById('buildBtn').addEventListener('click', async () => {
       }
     `;
 
-    // 子模块在前声明，主类在后调用，最后统一返回 LotteryAnalysisModule
     const coreClassBody = [
       domainGuardCode,
       ...subModulesCode,
@@ -114,6 +122,7 @@ document.getElementById('buildBtn').addEventListener('click', async () => {
       'return LotteryAnalysisModule;'
     ].join('\n\n');
 
+    new Function('LOTTERY_INDEPENDENT_CONFIG', 'YearWxTool', 'getBeijingDate', 'getTransformer', 'commonHistoryAjaxTransformer', coreClassBody);
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const enc = new TextEncoder();
@@ -173,6 +182,9 @@ async function _unlockEngine(aesKey) {
     const factory = new Function('LOTTERY_INDEPENDENT_CONFIG', 'YearWxTool', 'getBeijingDate', 'getTransformer', 'commonHistoryAjaxTransformer', codeStr);
     return factory(LOTTERY_INDEPENDENT_CONFIG, YearWxTool, getBeijingDate, getTransformer, commonHistoryAjaxTransformer);
   } catch (e) {
+    if (e && e.name !== 'OperationError') {
+      alert('分析引擎加载异常: ' + (e.message || e));
+    }
     return null;
   }
 }
@@ -231,7 +243,11 @@ export class LotteryAnalysisModule {
   _mountReal(RealClass) {
     document.querySelectorAll('#ax-vault-gate-box').forEach(el => el.remove());
     Array.from(this.container.children).forEach(el => { el.style.display = ''; });
-    this._realInstance = new RealClass(this._options);
+    try {
+      this._realInstance = new RealClass(this._options);
+    } catch (err) {
+      alert('初始化失败: ' + (err && err.message ? err.message : err));
+    }
   }
 
   _renderGate() {
@@ -286,14 +302,13 @@ export class LotteryAnalysisModule {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
 
     const domainTip = allowedList.length > 0 ? allowedList.join(', ') : '不限制（全部域名）';
-    showLog(`✅ 多模块聚合加密成功（共打包 ${files.length} 个文件）！\n• 绑定域名：${domainTip}\n• 加密后大小：${(outputJs.length / 1024).toFixed(1)} KB\n• 已自动下载 lottery-analysis.js，直接覆盖上线即可。`);
+    showLog(`✅ 多模块聚合加密成功（共打包 ${files.length} 个文件，已通过语法预检）！\n• 绑定域名：${domainTip}\n• 加密后大小：${(outputJs.length / 1024).toFixed(1)} KB\n• 已自动下载 lottery-analysis.js，直接覆盖上线即可。`);
   } catch (err) {
     showLog(`❌ 加密失败：${err.message}`, true);
   } finally {
     btn.disabled = false;
   }
 });
-
 </script>
 </body>
 </html>
