@@ -1,7 +1,7 @@
 /**
  * lottery-analysis.js (多模块聚合版)
  */
-import { LOTTERY_INDEPENDENT_CONFIG, YearWxTool } from './config.js';
+import { LOTTERY_INDEPENDENT_CONFIG, YearWxTool, getBeijingDate } from './config.js';
 import { getTransformer } from './registry.js';
 import { commonHistoryAjaxTransformer } from './transformers.js';
 
