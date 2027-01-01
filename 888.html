@@ -132,7 +132,7 @@ document.getElementById('buildBtn').addEventListener('click', async () => {
     const ivB64 = bytesToB64(iv);
     const cipherB64 = bytesToB64(new Uint8Array(cipherBuf));
     const outputJs = `/**
- * lottery-analysis.js (多模块聚合加密发布版)
+ * lottery-analysis.js (多模块聚合版)
  */
 import { LOTTERY_INDEPENDENT_CONFIG, YearWxTool } from './config.js';
 import { getTransformer } from './registry.js';
