@@ -170,8 +170,8 @@ async function _unlockEngine(aesKey) {
   try {
     const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: _b64ToU8(_AX_VAULT.I) }, aesKey, _b64ToU8(_AX_VAULT.C));
     const codeStr = new TextDecoder().decode(buf);
-    const factory = new Function('LOTTERY_INDEPENDENT_CONFIG', 'YearWxTool', 'getTransformer', 'commonHistoryAjaxTransformer', codeStr);
-    return factory(LOTTERY_INDEPENDENT_CONFIG, YearWxTool, getTransformer, commonHistoryAjaxTransformer);
+    const factory = new Function('LOTTERY_INDEPENDENT_CONFIG', 'YearWxTool', 'getBeijingDate', 'getTransformer', 'commonHistoryAjaxTransformer', codeStr);
+    return factory(LOTTERY_INDEPENDENT_CONFIG, YearWxTool, getBeijingDate, getTransformer, commonHistoryAjaxTransformer);
   } catch (e) {
     return null;
   }
